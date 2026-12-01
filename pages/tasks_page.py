@@ -10,23 +10,19 @@ class TasksPage(BasePage):
     USER_HEADER = (By.CSS_SELECTOR, ".member-details")
     QUICK_ADD_TODO = (By.CSS_SELECTOR, ".todo textarea.quick-add")
 
-    # Поля внутри модального окна редактирования задачи
+    # Поля и кнопки внутри модального окна задачи
     MODAL_TITLE_INPUT = (By.CSS_SELECTOR, ".modal-body input[type='text']")
-    MODAL_SAVE_BUTTON = (By.CSS_SELECTOR, ".modal-footer button.btn-primary")
+    MODAL_SAVE_BUTTON = (By.CSS_SELECTOR, ".modal-content .m-auto")
     MODAL_DELETE_BUTTON = (By.CSS_SELECTOR, ".delete-task-btn")
+    CONFIRM_DELETE_BUTTON = (By.CSS_SELECTOR, "button.btn-danger")
 
     def _task_locator_by_text(self, task_text: str) -> tuple:
-        return (By.XPATH,
-                f"//div[contains(@class, 'todo')]//p[contains(text(),"
-                f" '{task_text}')]")
+        return (By.XPATH, f"//div[contains(@class, 'todo')]//p[contains(text(), '{task_text}')]")
 
     def _checkbox_locator_by_text(self, task_text: str) -> tuple:
         return (
             By.XPATH,
-            f"//p[contains(text(), "
-            f"'{task_text}')]/ancestor::div[contains(@class,"
-            f" 'task-content')]/preceding-sibling::div[contains(@class,"
-            f" 'left-control')]",
+            f"//p[contains(text(), '{task_text}')]/ancestor::div[contains(@class, 'task-content')]/preceding-sibling::div[contains(@class, 'left-control')]",
         )
 
     @allure.step("Проверить, что отображается панель персонажа")
@@ -42,8 +38,7 @@ class TasksPage(BasePage):
 
     @allure.step("Проверить, что задача '{task_text}' есть в списке")
     def is_task_visible(self, task_text: str) -> bool:
-        return self.find_element(
-            self._task_locator_by_text(task_text)).is_displayed()
+        return self.find_element(self._task_locator_by_text(task_text)).is_displayed()
 
     @allure.step("Изменить название задачи '{old_text}' на '{new_text}'")
     def edit_todo_title(self, old_text: str, new_text: str) -> None:
@@ -59,12 +54,10 @@ class TasksPage(BasePage):
     def delete_todo(self, task_text: str) -> None:
         self.click_element(self._task_locator_by_text(task_text))
         self.click_element(self.MODAL_DELETE_BUTTON)
-        alert = self.wait.until(EC.alert_is_present())
-        alert.accept()
+        self.click_element(self.CONFIRM_DELETE_BUTTON)
 
     @allure.step("Проверить, что задача '{task_text}' исчезла из списка")
     def is_task_disappeared(self, task_text: str) -> bool:
         return self.wait.until(
-            EC.invisibility_of_element_located(
-                self._task_locator_by_text(task_text))
+            EC.invisibility_of_element_located(self._task_locator_by_text(task_text))
         )
